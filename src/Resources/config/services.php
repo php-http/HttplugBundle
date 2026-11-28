@@ -14,6 +14,7 @@ use Http\HttplugBundle\ClientFactory\BuzzFactory;
 use Http\HttplugBundle\ClientFactory\CurlFactory;
 use Http\HttplugBundle\ClientFactory\Guzzle6Factory;
 use Http\HttplugBundle\ClientFactory\Guzzle7Factory;
+use Http\HttplugBundle\ClientFactory\Guzzle8Factory;
 use Http\HttplugBundle\ClientFactory\ReactFactory;
 use Http\HttplugBundle\ClientFactory\SocketFactory;
 use Http\HttplugBundle\ClientFactory\SymfonyFactory;
@@ -117,6 +118,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set('httplug.factory.guzzle6', Guzzle6Factory::class);
 
     $services->set('httplug.factory.guzzle7', Guzzle7Factory::class);
+
+    $services->set('httplug.factory.guzzle8', Guzzle8Factory::class);
 
     $services->set('httplug.factory.react', ReactFactory::class);
 
