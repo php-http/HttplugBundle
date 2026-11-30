@@ -4,11 +4,15 @@ The change log describes what is "Added", "Removed", "Changed" or "Fixed" betwee
 
 # Version 2
 
+# 2.4.0 - unreleased
+
+- Added `httplug.factory.guzzle8` client factory for `php-http/guzzle8-adapter`.
+
 # 2.3.1 - 2026-04-25
 
 - Fix compatibility issue with Symfony 8.
 
-# 2.3.0 - 2025-01-05
+# 2.3.0 - 2026-01-05
 
 - Compatibility with Symfony 8.
 

@@ -113,6 +113,15 @@ return static function (ContainerConfigurator $container): void {
             service('debug.stopwatch'),
         ]);
 
+    $services->set('httplug.collector.factory.guzzle8', ProfileClientFactory::class)
+        ->decorate('httplug.factory.guzzle8')
+        ->args([
+            service('httplug.collector.factory.guzzle8.inner'),
+            service('httplug.collector.collector'),
+            service('httplug.collector.formatter'),
+            service('debug.stopwatch'),
+        ]);
+
     $services->set('httplug.collector.factory.react', ProfileClientFactory::class)
         ->decorate('httplug.factory.react')
         ->args([
