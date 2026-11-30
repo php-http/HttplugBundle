@@ -4,7 +4,7 @@ The change log describes what is "Added", "Removed", "Changed" or "Fixed" betwee
 
 # Version 2
 
-# 2.4.0 - unreleased
+# 2.4.0 - 2026-11-30
 
 - Added `httplug.factory.guzzle8` client factory for `php-http/guzzle8-adapter`.
 
