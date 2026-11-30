@@ -43,6 +43,9 @@ jobs:
           - dependencies: "php-http/guzzle7-adapter"
             php-version: "8.5"
             symfony-deprecations-helper: "weak"
+          - dependencies: "php-http/guzzle8-adapter"
+            php-version: "8.6"
+            symfony-deprecations-helper: "weak"
 
           # Test with Guzzle 8
           - dependencies: "php-http/guzzle8-adapter"
@@ -52,14 +55,6 @@ jobs:
           # Test with httplug 2.x clients
           - dependencies: "php-http/guzzle7-adapter php-http/curl-client:^2.0.0 php-http/vcr-plugin:^1.0@dev php-http/socket-client:^2.0"
             php-version: "8.1"
-            symfony-deprecations-helper: "weak"
-
-          # Latest commit to master
-          - dependencies: "php-http/guzzle7-adapter php-http/vcr-plugin:^1.0@dev"
-            php-version: "8.5"
-            symfony-deprecations-helper: "weak"
-          - dependencies: "php-http/guzzle7-adapter"
-            php-version: "8.5"
             symfony-deprecations-helper: "weak"
 
           # Test maintained versions of Symfony
@@ -77,7 +72,7 @@ jobs:
             symfony-deprecations-helper: "weak"
           - dependencies: "php-http/guzzle7-adapter symfony/http-client:^8"
             symfony-require: "8.*"
-            php-version: "8.5"
+            php-version: "8.6"
             symfony-deprecations-helper: "weak"
 
     steps:
