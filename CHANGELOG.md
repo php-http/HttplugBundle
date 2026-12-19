@@ -4,6 +4,10 @@ The change log describes what is "Added", "Removed", "Changed" or "Fixed" betwee
 
 # Version 2
 
+# 2.4.1 - unreleased
+
+- Fixed `decoder`, `error`, `redirect` and `retry` plugin options configured on a client being ignored when the plugin is also enabled globally. Client options that had no effect so far are now applied.
+
 # 2.4.0 - 2026-11-30
 
 - Added `httplug.factory.guzzle8` client factory for `php-http/guzzle8-adapter`.

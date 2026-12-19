@@ -12,6 +12,7 @@ use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractExtensionTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Http\Client\ClientInterface;
+use Symfony\Component\DependencyInjection\Compiler\ResolveChildDefinitionsPass;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
@@ -340,6 +341,75 @@ final class HttplugExtensionTest extends AbstractExtensionTestCase
             'skip_detection' => true,
             'size_limit' => 200000,
         ], $config);
+    }
+
+    /**
+     * @dataProvider provideClientPluginOptions
+     */
+    #[DataProvider('provideClientPluginOptions')]
+    public function testClientPluginOptionsOnlyApplyToThatClient(string $plugin, array $globalConfig, array $globalOptions, array $clientConfig, array $clientOptions): void
+    {
+        $this->load([
+            'plugins' => [$plugin => $globalConfig],
+            'clients' => [
+                'foo' => ['plugins' => [[$plugin => $clientConfig]]],
+                'bar' => ['plugins' => [[$plugin => $globalConfig]]],
+            ],
+        ]);
+        (new ResolveChildDefinitionsPass())->process($this->container);
+
+        $this->assertSame([$globalOptions], $this->container->getDefinition('httplug.plugin.'.$plugin)->getArguments());
+        $this->assertSame([$clientOptions], $this->container->getDefinition('httplug.client.foo.plugin.'.$plugin)->getArguments());
+        $this->assertSame([$globalOptions], $this->container->getDefinition('httplug.client.bar.plugin.'.$plugin)->getArguments());
+    }
+
+    /**
+     * @dataProvider provideClientPluginOptions
+     */
+    #[DataProvider('provideClientPluginOptions')]
+    public function testClientPluginOptionsWithGlobalPluginDisabled(string $plugin, array $globalConfig, array $globalOptions, array $clientConfig, array $clientOptions): void
+    {
+        $this->load([
+            'plugins' => [$plugin => false],
+            'clients' => [
+                'foo' => ['plugins' => [[$plugin => $clientConfig]]],
+            ],
+        ]);
+        (new ResolveChildDefinitionsPass())->process($this->container);
+
+        $this->assertSame([$clientOptions], $this->container->getDefinition('httplug.client.foo.plugin.'.$plugin)->getArguments());
+    }
+
+    public static function provideClientPluginOptions(): \Generator
+    {
+        yield 'decoder' => [
+            'decoder',
+            ['use_content_encoding' => true],
+            ['use_content_encoding' => true],
+            ['use_content_encoding' => false],
+            ['use_content_encoding' => false],
+        ];
+        yield 'error' => [
+            'error',
+            ['only_server_exception' => false],
+            ['only_server_exception' => false],
+            ['only_server_exception' => true],
+            ['only_server_exception' => true],
+        ];
+        yield 'redirect' => [
+            'redirect',
+            ['preserve_header' => true],
+            ['preserve_header' => true, 'use_default_for_multiple' => true],
+            ['preserve_header' => false],
+            ['preserve_header' => false, 'use_default_for_multiple' => true],
+        ];
+        yield 'retry' => [
+            'retry',
+            ['retry' => 1],
+            ['retries' => 1],
+            ['retry' => 5],
+            ['retries' => 5],
+        ];
     }
 
     public function testUsingServiceKeyForClients(): void
