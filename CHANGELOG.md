@@ -4,6 +4,11 @@ The change log describes what is "Added", "Removed", "Changed" or "Fixed" betwee
 
 # Version 2
 
+# 2.5.1 - unreleased
+
+- Fixed that the options of the `decoder`, `error` and `retry` plugins were ignored when configured directly on a client,
+  unless the global plugin was disabled. Client options that had no effect so far are now applied.
+
 # 2.5.0 - 2026-12-28
 
 - Added the option `redirect_target` to the `redirect` plugin, to limit where redirections may lead to. Set it to `~` to

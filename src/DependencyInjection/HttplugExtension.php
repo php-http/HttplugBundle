@@ -232,7 +232,7 @@ final class HttplugExtension extends Extension
                 break;
 
             case 'decoder':
-                $definition->addArgument([
+                $definition->replaceArgument(0, [
                     'use_content_encoding' => $config['use_content_encoding'],
                 ]);
 
@@ -266,7 +266,7 @@ final class HttplugExtension extends Extension
                 break;
 
             case 'retry':
-                $definition->addArgument([
+                $definition->replaceArgument(0, [
                     'retries' => $config['retry'],
                 ]);
 
@@ -281,7 +281,7 @@ final class HttplugExtension extends Extension
                 break;
 
             case 'error':
-                $definition->addArgument([
+                $definition->replaceArgument(0, [
                     'only_server_exception' => $config['only_server_exception'],
                 ]);
 
