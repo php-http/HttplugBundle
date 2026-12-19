@@ -43,9 +43,11 @@ return static function (ContainerConfigurator $container): void {
     $services->set('httplug.plugin.cookie', CookiePlugin::class)
         ->args([null]);
 
-    $services->set('httplug.plugin.decoder', DecoderPlugin::class);
+    $services->set('httplug.plugin.decoder', DecoderPlugin::class)
+        ->args([[]]);
 
-    $services->set('httplug.plugin.error', ErrorPlugin::class);
+    $services->set('httplug.plugin.error', ErrorPlugin::class)
+        ->args([[]]);
 
     $services->set('httplug.plugin.history', HistoryPlugin::class)
         ->args([null]);
@@ -58,9 +60,11 @@ return static function (ContainerConfigurator $container): void {
         ->tag('monolog.logger', ['channel' => 'httplug'])
         ->abstract();
 
-    $services->set('httplug.plugin.redirect', RedirectPlugin::class);
+    $services->set('httplug.plugin.redirect', RedirectPlugin::class)
+        ->args([[]]);
 
-    $services->set('httplug.plugin.retry', RetryPlugin::class);
+    $services->set('httplug.plugin.retry', RetryPlugin::class)
+        ->args([[]]);
 
     $services->set('httplug.plugin.stopwatch', StopwatchPlugin::class)
         ->args([null])
