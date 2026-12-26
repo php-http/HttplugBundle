@@ -253,10 +253,15 @@ final class HttplugExtension extends Extension
                 break;
 
             case 'redirect':
-                $definition->addArgument([
+                $options = [
                     'preserve_header' => $config['preserve_header'],
                     'use_default_for_multiple' => $config['use_default_for_multiple'],
-                ]);
+                ];
+                // if not configured, leave it to the plugin to handle the default and to trigger the deprecation
+                if (array_key_exists('redirect_target', $config)) {
+                    $options['redirect_target'] = $config['redirect_target'];
+                }
+                $definition->replaceArgument(0, $options);
 
                 break;
 

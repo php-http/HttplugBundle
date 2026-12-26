@@ -4,6 +4,17 @@ The change log describes what is "Added", "Removed", "Changed" or "Fixed" betwee
 
 # Version 2
 
+# 2.5.0 - unreleased
+
+- Added the option `redirect_target` to the `redirect` plugin, to limit where redirections may lead to. Set it to `~` to
+  only allow the same origin, or to a list of patterns like `https://*.example.com`. Not setting it is deprecated
+  because the default will change from `*` to `~` in version 3 of `php-http/client-common`.
+  This is part of the security fix for [GHSA-rgp7-38fv-5m7h](https://github.com/php-http/client-common/security/advisories/GHSA-rgp7-38fv-5m7h).
+- Allow specifying a list of header names for the option `preserve_header` of the `redirect` plugin.
+- Fixed that the options of the `redirect` plugin were ignored when configured directly on a client, unless the global
+  `redirect` plugin was disabled. Options that are not set on the client have their default value, and not the value of
+  the global `redirect` plugin.
+
 # 2.4.0 - 2026-11-30
 
 - Added `httplug.factory.guzzle8` client factory for `php-http/guzzle8-adapter`.

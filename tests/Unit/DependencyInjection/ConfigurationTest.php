@@ -295,8 +295,9 @@ final class ConfigurationTest extends AbstractExtensionConfigurationTestCase
                 ],
                 'redirect' => [
                     'enabled' => false,
-                    'preserve_header' => true,
+                    'preserve_header' => ['Accept', 'Accept-Language'],
                     'use_default_for_multiple' => true,
+                    'redirect_target' => ['https://example.com', 'https://*.example.com'],
                 ],
                 'retry' => [
                     'enabled' => false,

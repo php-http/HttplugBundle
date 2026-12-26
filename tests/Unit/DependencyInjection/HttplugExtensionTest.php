@@ -12,6 +12,8 @@ use Matthias\SymfonyDependencyInjectionTest\PhpUnit\AbstractExtensionTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Psr\Http\Client\ClientInterface;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\Compiler\ResolveChildDefinitionsPass;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
@@ -314,6 +316,109 @@ final class HttplugExtensionTest extends AbstractExtensionTestCase
         $this->assertArrayHasKey('cache_listeners', $config);
         $this->assertContainsOnlyInstancesOf(Reference::class, $config['cache_listeners']);
         $this->assertSame('httplug.plugin.cache.listeners.add_header', (string) $config['cache_listeners'][0]);
+    }
+
+    public function testRedirectPluginDefaultOptions(): void
+    {
+        $this->load();
+
+        // without redirect_target, so that the plugin triggers a deprecation
+        $this->assertContainerBuilderHasServiceDefinitionWithArgument('httplug.plugin.redirect', 0, [
+            'preserve_header' => true,
+            'use_default_for_multiple' => true,
+        ]);
+    }
+
+    /**
+     * @param string|string[]|null $redirectTarget
+     * @param string|string[]      $expected
+     */
+    #[DataProvider('provideRedirectTargets')]
+    public function testRedirectPluginOptions(string|array|null $redirectTarget, string|array $expected): void
+    {
+        $this->load([
+            'plugins' => [
+                'redirect' => [
+                    'preserve_header' => ['Accept'],
+                    'redirect_target' => $redirectTarget,
+                ],
+            ],
+        ]);
+
+        $this->assertContainerBuilderHasServiceDefinitionWithArgument('httplug.plugin.redirect', 0, [
+            'preserve_header' => ['Accept'],
+            'use_default_for_multiple' => true,
+            'redirect_target' => $expected,
+        ]);
+    }
+
+    /**
+     * @return iterable<string, array{string|string[]|null, string|string[]}>
+     */
+    public static function provideRedirectTargets(): iterable
+    {
+        yield 'everything' => ['*', '*'];
+        yield 'pattern' => ['https://example.com', 'https://example.com'];
+        yield 'list of patterns' => [['https://example.com', 'https://*.example.com'], ['https://example.com', 'https://*.example.com']];
+        yield 'only same origin' => [[], []];
+        yield 'null means only same origin' => [null, []];
+    }
+
+    /**
+     * @param array<string, mixed>|bool $globalConfig
+     */
+    #[DataProvider('provideGlobalRedirectPluginConfig')]
+    public function testRedirectPluginOptionsOnClient(array|bool $globalConfig): void
+    {
+        $this->load([
+            'plugins' => [
+                'redirect' => $globalConfig,
+            ],
+            'clients' => [
+                'acme' => [
+                    'plugins' => [
+                        ['redirect' => ['redirect_target' => []]],
+                    ],
+                ],
+            ],
+        ]);
+        (new ResolveChildDefinitionsPass())->process($this->container);
+
+        $this->assertSame([[
+            'preserve_header' => true,
+            'use_default_for_multiple' => true,
+            'redirect_target' => [],
+        ]], $this->container->getDefinition('httplug.client.acme.plugin.redirect')->getArguments());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>|bool}>
+     */
+    public static function provideGlobalRedirectPluginConfig(): iterable
+    {
+        yield 'global default' => [true];
+        yield 'global options' => [['preserve_header' => false, 'redirect_target' => '*']];
+        yield 'global plugin disabled' => [false];
+    }
+
+    #[DataProvider('provideInvalidRedirectPluginOptions')]
+    public function testInvalidRedirectPluginOptions(string $option, mixed $value): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage(sprintf('The redirect option "%s" must be', $option));
+
+        $this->load(['plugins' => ['redirect' => [$option => $value]]]);
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed}>
+     */
+    public static function provideInvalidRedirectPluginOptions(): iterable
+    {
+        yield 'redirect_target boolean' => ['redirect_target', false];
+        yield 'redirect_target list with a boolean' => ['redirect_target', ['https://example.com', true]];
+        yield 'preserve_header string' => ['preserve_header', 'Accept'];
+        yield 'preserve_header list with a boolean' => ['preserve_header', ['Accept', true]];
     }
 
     public function testContentTypePluginAllowedOptions(): void

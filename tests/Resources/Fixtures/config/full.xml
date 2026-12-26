@@ -79,7 +79,12 @@
             <decoder enabled="false"/>
             <history journal="my_journal"/>
             <logger enabled="false"/>
-            <redirect enabled="false"/>
+            <redirect enabled="false">
+                <preserve-header>Accept</preserve-header>
+                <preserve-header>Accept-Language</preserve-header>
+                <redirect-target>https://example.com</redirect-target>
+                <redirect-target>https://*.example.com</redirect-target>
+            </redirect>
             <retry enabled="false"/>
             <stopwatch enabled="false"/>
         </plugins>

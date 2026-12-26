@@ -555,8 +555,25 @@ final class Configuration implements ConfigurationInterface
         $disableAll ? $redirect->canBeEnabled() : $redirect->canBeDisabled();
         $redirect->addDefaultsIfNotSet()
             ->children()
-                ->scalarNode('preserve_header')->defaultTrue()->end()
+                ->variableNode('preserve_header')
+                    ->info('List of headers to keep on redirect. True for all headers, false to remove all headers. When following a redirect to a different origin, credentials are only kept if redirect_target names the origin specifically.')
+                    ->defaultTrue()
+                    ->validate()
+                        ->ifTrue(fn ($value) => !is_bool($value) && !$this->isListOfStrings($value))
+                        ->thenInvalid('The redirect option "preserve_header" must be a boolean or a list of header names, but got %s')
+                    ->end()
+                ->end()
                 ->scalarNode('use_default_for_multiple')->defaultTrue()->end()
+                ->variableNode('redirect_target')
+                    ->info('What other origins to allow redirection to, in addition to redirects that do not change the origin: "*" to allow everything, a pattern scheme://host[:port], or a list of patterns. Null or an empty list limits to same origin. Not setting this option is deprecated, the default will change from "*" to an empty list in version 3 of php-http/client-common.')
+                    ->example(['https://example.com', 'https://*.example.com'])
+                    // no default value, to distinguish a missing option from null
+                    ->treatNullLike([])
+                    ->validate()
+                        ->ifTrue(fn ($value) => !is_string($value) && !$this->isListOfStrings($value))
+                        ->thenInvalid('The redirect option "redirect_target" must be a string or a list of strings, but got %s')
+                    ->end()
+                ->end()
             ->end()
         ->end();
         // End redirect plugin
@@ -809,5 +826,10 @@ final class Configuration implements ConfigurationInterface
         ;
 
         return $cache;
+    }
+
+    private function isListOfStrings(mixed $value): bool
+    {
+        return is_array($value) && $value === array_filter($value, 'is_string');
     }
 }

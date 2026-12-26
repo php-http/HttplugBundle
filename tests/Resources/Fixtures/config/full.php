@@ -145,6 +145,8 @@ $container->loadFromExtension('httplug', [
         ],
         'redirect' => [
             'enabled' => false,
+            'preserve_header' => ['Accept', 'Accept-Language'],
+            'redirect_target' => ['https://example.com', 'https://*.example.com'],
         ],
         'retry' => [
             'enabled' => false,

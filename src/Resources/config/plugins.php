@@ -58,7 +58,8 @@ return static function (ContainerConfigurator $container): void {
         ->tag('monolog.logger', ['channel' => 'httplug'])
         ->abstract();
 
-    $services->set('httplug.plugin.redirect', RedirectPlugin::class);
+    $services->set('httplug.plugin.redirect', RedirectPlugin::class)
+        ->args([[]]);
 
     $services->set('httplug.plugin.retry', RetryPlugin::class);
 
