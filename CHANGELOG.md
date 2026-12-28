@@ -4,7 +4,7 @@ The change log describes what is "Added", "Removed", "Changed" or "Fixed" betwee
 
 # Version 2
 
-# 2.5.0 - unreleased
+# 2.5.0 - 2026-12-28
 
 - Added the option `redirect_target` to the `redirect` plugin, to limit where redirections may lead to. Set it to `~` to
   only allow the same origin, or to a list of patterns like `https://*.example.com`. Not setting it is deprecated
