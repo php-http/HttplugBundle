@@ -607,11 +607,6 @@ final class HttplugExtensionTest extends AbstractExtensionTestCase
         ));
     }
 
-    /**
-     * @dataProvider provideVcrPluginConfig
-     *
-     * @group vcr-plugin
-     */
     #[DataProvider('provideVcrPluginConfig')]
     #[Group('vcr-plugin')]
     public function testVcrPluginConfiguration(array $config, array $services, array $arguments = []): void
@@ -635,9 +630,6 @@ final class HttplugExtensionTest extends AbstractExtensionTestCase
         }
     }
 
-    /**
-     * @group vcr-plugin
-     */
     #[Group('vcr-plugin')]
     public function testIsNotLoadedUnlessNeeded(): void
     {

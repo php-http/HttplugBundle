@@ -64,9 +64,6 @@ final class FormatterTest extends TestCase
         $this->assertSame('foo', $subject->formatResponseForRequest($response, $request));
     }
 
-    /**
-     * @group legacy
-     */
     #[Group('legacy')]
     public function testFormatResponse(): void
     {

@@ -11,9 +11,6 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class ProfilerTest extends WebTestCase
 {
-    /**
-     * @group legacy
-     */
     #[Group('legacy')]
     public function testShowProfiler(): void
     {

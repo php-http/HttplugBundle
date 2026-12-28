@@ -53,9 +53,6 @@ final class ServiceInstantiationTest extends WebTestCase
         $this->assertInstanceOf(ClientInterface::class, $client);
     }
 
-    /**
-     * @group legacy
-     */
     #[Group('legacy')]
     public function testDebugToolbar(): void
     {
