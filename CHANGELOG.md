@@ -14,6 +14,8 @@ The change log describes what is "Added", "Removed", "Changed" or "Fixed" betwee
 - Fixed that the options of the `redirect` plugin were ignored when configured directly on a client, unless the global
   `redirect` plugin was disabled. Options that are not set on the client have their default value, and not the value of
   the global `redirect` plugin.
+- Fixed the "Profile link" in the profiler to only link to `http` and `https` URLs. A remote server could use the
+  `X-Debug-Token-Link` header to place a `javascript:` link there.
 
 # 2.4.0 - 2026-11-30
 

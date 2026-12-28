@@ -6,7 +6,7 @@
 <table>
     <thead>
     <tr>
-        <th scope="col" class="key" colspan="2">{{ header }}{% if xdebugTokenLink %} <span style="float:right"><a href="{{ xdebugTokenLink }}">Profile link</a></span>{% endif %}</th>
+        <th scope="col" class="key" colspan="2">{{ header }}{% if xdebugTokenLink matches '#^https?://#' %} <span style="float:right"><a href="{{ xdebugTokenLink }}">Profile link</a></span>{% endif %}</th>
     </tr>
     </thead>
     <tbody>
