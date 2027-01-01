@@ -4,7 +4,7 @@ The change log describes what is "Added", "Removed", "Changed" or "Fixed" betwee
 
 # Version 2
 
-# 2.5.1 - unreleased
+# 2.5.1 - 2027-01-01 
 
 - Fixed that the options of the `decoder`, `error` and `retry` plugins were ignored when configured directly on a client,
   unless the global plugin was disabled. Client options that had no effect so far are now applied. Options that are not
