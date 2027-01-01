@@ -503,6 +503,50 @@ final class HttplugExtensionTest extends AbstractExtensionTestCase
         ];
     }
 
+    #[DataProvider('provideClientLoggerFormatter')]
+    public function testClientLoggerDoesNotInheritGlobalFormatter(array $clientConfig, ?Reference $expectedFormatter): void
+    {
+        $this->load([
+            'plugins' => ['logger' => ['logger' => 'global_logger', 'formatter' => 'global_formatter']],
+            'clients' => [
+                'acme' => ['plugins' => [['logger' => $clientConfig]]],
+            ],
+        ]);
+        (new ResolveChildDefinitionsPass())->process($this->container);
+
+        $this->assertEquals(
+            [new Reference('global_logger'), new Reference('global_formatter')],
+            $this->container->getDefinition('httplug.plugin.logger')->getArguments()
+        );
+        $this->assertEquals(
+            [new Reference('client_logger'), $expectedFormatter],
+            $this->container->getDefinition('httplug.client.acme.plugin.logger')->getArguments()
+        );
+    }
+
+    public static function provideClientLoggerFormatter(): \Generator
+    {
+        yield 'without formatter' => [['logger' => 'client_logger'], null];
+        yield 'with formatter' => [['logger' => 'client_logger', 'formatter' => 'client_formatter'], new Reference('client_formatter')];
+    }
+
+    public function testClientLoggerUsesHttplugChannel(): void
+    {
+        $this->load([
+            'plugins' => ['logger' => false],
+            'clients' => [
+                'acme' => ['plugins' => [['logger' => ['enabled' => true]]]],
+            ],
+        ]);
+
+        // MonologBundle changes the logger argument before child definitions are resolved, so the definition has to be
+        // complete at this point
+        $definition = $this->container->getDefinition('httplug.client.acme.plugin.logger');
+        $this->assertSame([['channel' => 'httplug']], $definition->getTag('monolog.logger'));
+        $this->assertEquals([new Reference('logger'), null], $definition->getArguments());
+        $this->assertFalse($definition->isAbstract());
+    }
+
     public function testUsingServiceKeyForClients(): void
     {
         $this->load([

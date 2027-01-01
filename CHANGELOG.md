@@ -7,7 +7,12 @@ The change log describes what is "Added", "Removed", "Changed" or "Fixed" betwee
 # 2.5.1 - unreleased
 
 - Fixed that the options of the `decoder`, `error` and `retry` plugins were ignored when configured directly on a client,
-  unless the global plugin was disabled. Client options that had no effect so far are now applied.
+  unless the global plugin was disabled. Client options that had no effect so far are now applied. Options that are not
+  set on the client have their default value, and not the value of the global plugin.
+- Fixed that a `logger` plugin configured on a client without a `formatter` used the formatter of the global `logger`
+  plugin. It now uses the default formatter.
+- Fixed that a `logger` plugin configured on a client did not log to the `httplug` channel of MonologBundle, but to the
+  default channel. If you have handlers that are limited to specific channels, check that they still match.
 
 # 2.5.0 - 2026-12-28
 

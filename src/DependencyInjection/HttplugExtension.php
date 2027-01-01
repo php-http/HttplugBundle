@@ -244,11 +244,12 @@ final class HttplugExtension extends Extension
                 break;
 
             case 'logger':
-                $definition->replaceArgument(0, new Reference($config['logger']));
-                if (!empty($config['formatter'])) {
-                    $definition->replaceArgument(1, new Reference($config['formatter']));
-                }
-                $definition->setAbstract(false);
+                $definition
+                    ->replaceArgument(0, new Reference($config['logger']))
+                    // always replace, otherwise a client without formatter inherits the formatter of the global plugin
+                    ->replaceArgument(1, empty($config['formatter']) ? null : new Reference($config['formatter']))
+                    ->setAbstract(false)
+                ;
 
                 break;
 
@@ -593,7 +594,13 @@ final class HttplugExtension extends Extension
     {
         $pluginServiceId = $serviceId.'.plugin.'.$pluginName;
 
-        $definition = new ChildDefinition('httplug.plugin.'.$pluginName);
+        if ('logger' === $pluginName) {
+            // A child definition does not inherit the tag for the monolog channel. We can't add the tag to the child
+            // definition, because MonologBundle fails to replace the logger argument of a child definition.
+            $definition = clone $container->getDefinition('httplug.plugin.logger');
+        } else {
+            $definition = new ChildDefinition('httplug.plugin.'.$pluginName);
+        }
 
         $this->configurePluginByName($pluginName, $definition, $pluginConfig, $container, $pluginServiceId);
         $container->setDefinition($pluginServiceId, $definition);
